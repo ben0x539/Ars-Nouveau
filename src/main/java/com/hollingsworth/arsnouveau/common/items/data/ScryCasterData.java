@@ -61,7 +61,7 @@ public class ScryCasterData extends AbstractCaster<ScryCasterData> {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @org.jetbrains.annotations.Nullable Component invalidMessage, @NotNull Spell spell) {
+    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, boolean isItemUseCast, @org.jetbrains.annotations.Nullable Component invalidMessage, @NotNull Spell spell) {
         ItemStack stack = entity.getItemInHand(handIn);
 
         if (worldIn.isClientSide)

@@ -80,7 +80,7 @@ public class EnchantersGauntlet extends ModItem implements ICasterTool, GeoItem,
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand handIn) {
         ItemStack stack = playerIn.getItemInHand(handIn);
         AbstractCaster<?> caster = getSpellCaster(stack);
-        return caster.castSpell(worldIn, playerIn, handIn, Component.translatable("ars_nouveau.gauntlet.invalid"));
+        return caster.castSpell(worldIn, playerIn, handIn, true, Component.translatable("ars_nouveau.gauntlet.invalid"));
     }
 
     @Override

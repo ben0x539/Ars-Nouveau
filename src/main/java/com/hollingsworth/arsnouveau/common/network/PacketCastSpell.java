@@ -72,7 +72,7 @@ public class PacketCastSpell extends AbstractPacket {
             player.setXRot(this.xRot);
             player.setYHeadRot(this.yRot);
 
-            caster.castSpell(player.level, player, this.hand, this.invalidMessage, caster.getSpell(this.slot));
+            caster.castSpell(player.level, player, this.hand, true, this.invalidMessage, caster.getSpell(this.slot));
 
             player.setXRot(pXRot);
             player.setYHeadRot(pYRot);

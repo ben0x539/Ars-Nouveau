@@ -279,7 +279,7 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         return spell;
     }
 
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @Nullable Component invalidMessage, @NotNull Spell spell) {
+    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, boolean isItemUseCast, @Nullable Component invalidMessage, @NotNull Spell spell) {
         ItemStack stack = entity.getItemInHand(handIn);
 
         if (!(worldIn instanceof ServerLevel serverLevel))
@@ -294,13 +294,18 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         SpellResolver resolver = getSpellResolver(new SpellContext(worldIn, spell, entity, wrappedCaster, stack), worldIn, player, handIn);
         boolean isSensitive = resolver.spell.getBuffsAtIndex(0, entity, AugmentSensitive.INSTANCE) > 0;
         HitResult result = SpellUtil.rayTrace(entity, 0.5 + player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), 1, isSensitive);
-        if (result instanceof BlockHitResult blockHit) {
-            BlockEntity tile = worldIn.getBlockEntity(blockHit.getBlockPos());
-            if (tile instanceof ScribesTile)
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
 
-            if (!entity.isShiftKeyDown() && tile != null && !(worldIn.getBlockState(blockHit.getBlockPos()).is(BlockTagProvider.IGNORE_TILE))) {
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        if (isItemUseCast) {
+            // Spell was cast by rightclicking with an item.
+            // But maybe the player was just rightclicking e.g. a scribe's table or a chest?
+            if (result instanceof BlockHitResult blockHit) {
+                BlockEntity tile = worldIn.getBlockEntity(blockHit.getBlockPos());
+                if (tile instanceof ScribesTile)
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+
+                if (!entity.isShiftKeyDown() && tile != null && !(worldIn.getBlockState(blockHit.getBlockPos()).is(BlockTagProvider.IGNORE_TILE))) {
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+                }
             }
         }
 
@@ -323,8 +328,8 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
     }
 
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity playerIn, InteractionHand handIn, Component invalidMessage) {
-        return castSpell(worldIn, playerIn, handIn, invalidMessage, getSpell(worldIn, playerIn, handIn, this));
+    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity playerIn, InteractionHand handIn, boolean isItemUseCast, Component invalidMessage) {
+        return castSpell(worldIn, playerIn, handIn, isItemUseCast, invalidMessage, getSpell(worldIn, playerIn, handIn, this));
     }
 
     public void castOnServer(InteractionHand handIn, Component invalidMessage) {
