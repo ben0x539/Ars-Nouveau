@@ -294,15 +294,6 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         SpellResolver resolver = getSpellResolver(new SpellContext(worldIn, spell, entity, wrappedCaster, stack), worldIn, player, handIn);
         boolean isSensitive = resolver.spell.getBuffsAtIndex(0, entity, AugmentSensitive.INSTANCE) > 0;
         HitResult result = SpellUtil.rayTrace(entity, 0.5 + player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), 1, isSensitive);
-        if (result instanceof BlockHitResult blockHit) {
-            BlockEntity tile = worldIn.getBlockEntity(blockHit.getBlockPos());
-            if (tile instanceof ScribesTile)
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
-
-            if (!entity.isShiftKeyDown() && tile != null && !(worldIn.getBlockState(blockHit.getBlockPos()).is(BlockTagProvider.IGNORE_TILE))) {
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
-            }
-        }
 
         if (result instanceof EntityHitResult entityHitResult && entityHitResult.getEntity() instanceof LivingEntity) {
             resolver.onCastOnEntity(stack, entityHitResult.getEntity(), handIn);

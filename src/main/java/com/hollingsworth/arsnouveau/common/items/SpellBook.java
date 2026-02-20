@@ -5,6 +5,9 @@ import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.item.IRadialProvider;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.IWrappedCaster;
+import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.PlayerCaster;
+import com.hollingsworth.arsnouveau.api.util.SpellUtil;
 import com.hollingsworth.arsnouveau.api.util.StackUtil;
 import com.hollingsworth.arsnouveau.client.gui.book.GuiSpellBook;
 import com.hollingsworth.arsnouveau.client.gui.radial_menu.GuiRadialMenu;
@@ -15,21 +18,28 @@ import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import com.hollingsworth.arsnouveau.client.jei.AliasProvider;
 import com.hollingsworth.arsnouveau.client.registry.ModKeyBindings;
 import com.hollingsworth.arsnouveau.client.renderer.item.SpellBookRenderer;
+import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
 import com.hollingsworth.arsnouveau.common.capability.IPlayerCap;
+import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.network.Networking;
+import com.hollingsworth.arsnouveau.common.network.PacketNoSpamChatMessage;
 import com.hollingsworth.arsnouveau.common.network.PacketSetCasterSlot;
+import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSensitive;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -37,6 +47,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -103,7 +116,32 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IRadialP
         if (caster == null) {
             return InteractionResultHolder.pass(stack);
         }
-        caster.castOnServer(handIn, Component.translatable("ars_nouveau.invalid_spell"));
+
+        MutableComponent invalidMessage = Component.translatable("ars_nouveau.invalid_spell");
+
+        // Do a pre-flight check to see if we're actually wanting to interact
+        // with a block entity instead and not cast a spell.
+        Spell spell = caster.getSpell();
+        if (!spell.isValid()) {
+            // TODO: how do we display messages normally lol
+            new PacketNoSpamChatMessage(invalidMessage, 0, false).onClientReceived(Minecraft.getInstance(), playerIn);
+            return InteractionResultHolder.success(stack);
+        }
+        IWrappedCaster wrappedCaster = new PlayerCaster(playerIn);
+        SpellResolver resolver = caster.getSpellResolver(new SpellContext(worldIn, spell, playerIn, wrappedCaster, stack), worldIn, playerIn, handIn);
+        boolean isSensitive = resolver.spell.getBuffsAtIndex(0, playerIn, AugmentSensitive.INSTANCE) > 0;
+        HitResult result = SpellUtil.rayTrace(playerIn, 0.5 + playerIn.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), 1, isSensitive);
+        if (result instanceof BlockHitResult blockHit) {
+            BlockEntity tile = worldIn.getBlockEntity(blockHit.getBlockPos());
+            if (tile instanceof ScribesTile)
+                return InteractionResultHolder.success(stack);
+
+            if (!playerIn.isShiftKeyDown() && tile != null && !(worldIn.getBlockState(blockHit.getBlockPos()).is(BlockTagProvider.IGNORE_TILE))) {
+                return InteractionResultHolder.success(stack);
+            }
+        }
+
+        caster.castOnServer(handIn, invalidMessage);
 
         return InteractionResultHolder.pass(stack);
     }
