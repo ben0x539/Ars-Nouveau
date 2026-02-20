@@ -58,13 +58,17 @@ public class PacketQuickCast extends AbstractPacket {
 
         float pXRot = player.xRot;
         float pYRot = player.yRot;
+        boolean pShiftKeyDown = player.isShiftKeyDown();
         player.setXRot(this.xRot);
         player.setYHeadRot(this.yRot);
+        // Allow quick casts even when looking at a tile entity.
+        player.setShiftKeyDown(true);
 
         hotkeyListener.onQuickCast(stack, player, hand, slot);
 
         player.setXRot(pXRot);
         player.setYHeadRot(pYRot);
+        player.setShiftKeyDown(pShiftKeyDown);
     }
 
     @Override
