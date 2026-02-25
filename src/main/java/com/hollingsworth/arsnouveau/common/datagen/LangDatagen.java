@@ -402,7 +402,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.drygmy.blacklist", "Drygmy Blacklisted");
         add("ars_nouveau.drygmy.only_use_jars", "Only Using Containment Jars");
         add("ars_nouveau.starbuncle.store", "Starbuncle will store items here.");
-        add("ars_nouveau.starbuncle.take", "Starbuncle take from this inventory.");
+        add("ars_nouveau.starbuncle.take", "Starbuncle will take from this inventory.");
         add("ars_nouveau.starbuncle.whitelist", "Whitelisted: ");
         add("ars_nouveau.starbuncle.blacklist", "Ignoring: ");
         add("ars_nouveau.starbuncle.storing", "Storing items at %d locations");

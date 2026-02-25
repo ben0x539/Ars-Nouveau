@@ -1584,7 +1584,7 @@
   "ars_nouveau.starbuncle.store": "Starbuncle will store items here.",
   "ars_nouveau.starbuncle.storing": "Storing items at %d locations",
   "ars_nouveau.starbuncle.storing_potions": "Storing potions at %s locations",
-  "ars_nouveau.starbuncle.take": "Starbuncle take from this inventory.",
+  "ars_nouveau.starbuncle.take": "Starbuncle will take from this inventory.",
   "ars_nouveau.starbuncle.taking": "Taking items from %d locations",
   "ars_nouveau.starbuncle.taking_potions": "Taking potions from %s locations",
   "ars_nouveau.starbuncle.whitelist": "Whitelisted: ",
